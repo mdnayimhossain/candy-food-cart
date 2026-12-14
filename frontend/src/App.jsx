@@ -549,11 +549,31 @@ function AboutPage() {
           Candy Food Cart brings together artisan flavors, 1,000+ curated dishes &amp; sweets, and a seamless full-stack ordering experience for customers, chefs, and owners.
         </p>
       </div>
-      <div className="glass-card">
+      <div className="glass-card" style={{ marginBottom: 24 }}>
         <h2 style={{ marginBottom: 12, color: '#ff85c0' }}>Owner &amp; Founder</h2>
         <p style={{ fontSize: 18, marginBottom: 6 }}><strong>Name:</strong> MD. Nayim Hossain</p>
         <p style={{ fontSize: 17, marginBottom: 6 }}><strong>Role:</strong> Founder &amp; Owner, Candy Food Cart</p>
         <p style={{ fontSize: 17 }}><strong>Email:</strong> md.nayimhossain.me.bd@gmail.com</p>
+      </div>
+      <div className="glass-card">
+        <h2 style={{ marginBottom: 16, color: '#ff85c0' }}>Meet Our Chefs</h2>
+        <div className="grid-cards" style={{ marginTop: 0 }}>
+          <div style={{ padding: 16, borderRadius: 12, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,182,225,0.15)' }}>
+            <h3>Chef Alex</h3>
+            <p style={{ color: '#ff85c0', fontSize: 14, margin: '4px 0 8px' }}>Executive Head Chef</p>
+            <p style={{ color: '#e9d5ff', fontSize: 15 }}>Specializes in signature bowls, gourmet platters, and seasonal fusion recipes.</p>
+          </div>
+          <div style={{ padding: 16, borderRadius: 12, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,182,225,0.15)' }}>
+            <h3>Chef Maya</h3>
+            <p style={{ color: '#ff85c0', fontSize: 14, margin: '4px 0 8px' }}>Pastry &amp; Candy Specialist</p>
+            <p style={{ color: '#e9d5ff', fontSize: 15 }}>Crafts artisan sweets, caramelized glazes, and handcrafted desserts.</p>
+          </div>
+          <div style={{ padding: 16, borderRadius: 12, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,182,225,0.15)' }}>
+            <h3>Chef Tariq</h3>
+            <p style={{ color: '#ff85c0', fontSize: 14, margin: '4px 0 8px' }}>Grill &amp; Wraps Master</p>
+            <p style={{ color: '#e9d5ff', fontSize: 15 }}>Leads flame-grilled specialties, spiced wraps, and savory boxes.</p>
+          </div>
+        </div>
       </div>
     </div>
   );
