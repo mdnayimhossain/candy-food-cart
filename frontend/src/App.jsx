@@ -174,19 +174,26 @@ function MenuPage({ user, cart, setCart }) {
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 20 }}>
         <input
           style={{ flex: '1 1 260px', margin: 0 }}
-          placeholder="Search 1,000+ food items..."
+          placeholder="Search 1,000 food items..."
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
         />
-        <select
-          style={{ flex: '0 0 220px', margin: 0 }}
-          value={category}
-          onChange={(e) => { setCategory(e.target.value); setPage(1); }}
-        >
-          {categories.map((c) => (
-            <option key={c} value={c} style={{ color: '#000' }}>{c}</option>
-          ))}
-        </select>
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
+        {categories.map((c) => {
+          const count = c === 'All' ? menu.length : menu.filter((m) => m.category === c).length;
+          return (
+            <button
+              key={c}
+              className={category === c ? 'btn' : 'btn btn-secondary'}
+              style={{ padding: '7px 14px', fontSize: 14 }}
+              onClick={() => { setCategory(c); setPage(1); }}
+            >
+              {c} ({count})
+            </button>
+          );
+        })}
       </div>
 
       {message && <p style={{ color: '#ff85c0', marginTop: 12 }}>{message}</p>}

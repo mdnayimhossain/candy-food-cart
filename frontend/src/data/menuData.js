@@ -36,7 +36,7 @@ const BASES = [
   'Avocado', 'BBQ', 'Teriyaki', 'Garlic', 'Herb', 'Cheese', 'Noodle', 'Rice', 'Brioche', 'Waffle'
 ];
 
-export const DEFAULT_MENU = Array.from({ length: 1020 }, (_, idx) => {
+export const DEFAULT_MENU = Array.from({ length: 1000 }, (_, idx) => {
   const id = idx + 1;
   const category = CATEGORIES[idx % CATEGORIES.length];
   const adj = ADJECTIVES[idx % ADJECTIVES.length];
