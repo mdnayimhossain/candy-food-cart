@@ -42,11 +42,11 @@ function HomePage({ user }) {
           Premium ingredients. Personalized by you. Delivered with perfection.
         </p>
         <div style={{ display: 'flex', justifyContent: 'center', gap: 16, flexWrap: 'wrap' }}>
-          <Link to={user ? '/menu' : '/signin'} className="btn">
-            {user ? 'Explore Menu & Order' : 'Sign In to Start Building'}
+          <Link to="/menu" className="btn">
+            Explore Menu
           </Link>
           {!user && (
-            <Link to="/signup" className="btn btn-secondary">Create Account</Link>
+            <Link to="/signin" className="btn btn-secondary">Sign In / Sign Up</Link>
           )}
         </div>
       </main>
