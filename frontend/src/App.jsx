@@ -89,6 +89,15 @@ function MenuPage({ user, cart, setCart }) {
   const [category, setCategory] = useState('All');
   const [page, setPage] = useState(1);
   const [message, setMessage] = useState('');
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [reviews, setReviews] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('cfc_reviews')) || {};
+    } catch {
+      return {};
+    }
+  });
+  const [newReview, setNewReview] = useState({ author: '', rating: 5, comment: '' });
   const navigate = useNavigate();
   const perPage = 24;
 
@@ -184,19 +193,118 @@ function MenuPage({ user, cart, setCart }) {
 
       <div className="grid-cards">
         {currentItems.map((item) => (
-          <div className="glass-card" key={item.id}>
-            <span style={{ fontSize: 13, color: '#ff85c0' }}>{item.category}</span>
+          <div className="glass-card" key={item.id} style={{ cursor: 'pointer' }} onClick={() => setSelectedItem(item)}>
+            <img
+              src={item.image}
+              alt={item.name}
+              style={{ width: '100%', height: 180, objectFit: 'cover', borderRadius: 12, marginBottom: 12 }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#ff85c0' }}>
+              <span>{item.category}</span>
+              <span>★ {item.rating || 4.8}</span>
+            </div>
             <h2 style={{ margin: '8px 0', fontSize: 20 }}>{item.name}</h2>
             <p style={{ color: '#e9d5ff', marginBottom: 16 }}>{item.description}</p>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <strong style={{ fontSize: 20 }}>${item.price.toFixed(2)}</strong>
-              <button className="btn" onClick={() => addToCart(item)}>
+              <button
+                className="btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  addToCart(item);
+                }}
+              >
                 {user ? 'Add to Cart' : 'Sign In to Order'}
               </button>
             </div>
           </div>
         ))}
       </div>
+
+      {selectedItem && (
+        <div
+          onClick={() => setSelectedItem(null)}
+          style={{
+            position: 'fixed', inset: 0, background: 'rgba(8, 4, 14, 0.82)',
+            backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center',
+            justifyContent: 'center', padding: 20, zIndex: 100
+          }}
+        >
+          <div
+            className="glass-card"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: 620, width: '100%', maxHeight: '90vh', overflowY: 'auto' }}
+          >
+            <img
+              src={selectedItem.image}
+              alt={selectedItem.name}
+              style={{ width: '100%', height: 240, objectFit: 'cover', borderRadius: 12, marginBottom: 16 }}
+            />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ color: '#ff85c0' }}>{selectedItem.category} • ★ {selectedItem.rating || 4.8}</span>
+              <button className="btn btn-secondary" onClick={() => setSelectedItem(null)}>Close</button>
+            </div>
+            <h2 style={{ margin: '10px 0' }}>{selectedItem.name}</h2>
+            <p style={{ color: '#e9d5ff', marginBottom: 12 }}>{selectedItem.description}</p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+              <strong style={{ fontSize: 24 }}>${selectedItem.price.toFixed(2)}</strong>
+              <button className="btn" onClick={() => addToCart(selectedItem)}>
+                {user ? 'Add to Cart' : 'Sign In to Order'}
+              </button>
+            </div>
+
+            <hr style={{ borderColor: 'rgba(255,182,225,0.2)', marginBottom: 16 }} />
+            <h3 style={{ marginBottom: 12 }}>Customer Reviews</h3>
+            {(reviews[selectedItem.id] || [
+              { author: 'Sarah M.', rating: 5, comment: 'Absolutely delicious and freshly prepared!' },
+              { author: 'Rahul K.', rating: 4, comment: 'Great flavor and fast delivery.' }
+            ]).map((rev, idx) => (
+              <div key={idx} style={{ padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+                <strong>{rev.author}</strong> <span style={{ color: '#ff85c0' }}>{'★'.repeat(rev.rating)}</span>
+                <p style={{ color: '#e9d5ff', marginTop: 4 }}>{rev.comment}</p>
+              </div>
+            ))}
+
+            <form
+              style={{ marginTop: 16 }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const existing = reviews[selectedItem.id] || [
+                  { author: 'Sarah M.', rating: 5, comment: 'Absolutely delicious and freshly prepared!' },
+                  { author: 'Rahul K.', rating: 4, comment: 'Great flavor and fast delivery.' }
+                ];
+                const updated = { ...reviews, [selectedItem.id]: [{ ...newReview, author: newReview.author || (user ? user.name : 'Guest Reviewer') }, ...existing] };
+                setReviews(updated);
+                localStorage.setItem('cfc_reviews', JSON.stringify(updated));
+                setNewReview({ author: '', rating: 5, comment: '' });
+              }}
+            >
+              <h4 style={{ marginBottom: 8 }}>Write a Review</h4>
+              <input
+                placeholder="Your Name"
+                value={newReview.author}
+                onChange={(e) => setNewReview({ ...newReview, author: e.target.value })}
+                required
+              />
+              <select
+                value={newReview.rating}
+                onChange={(e) => setNewReview({ ...newReview, rating: Number(e.target.value) })}
+              >
+                {[5, 4, 3, 2, 1].map((r) => (
+                  <option key={r} value={r} style={{ color: '#000' }}>{r} Stars</option>
+                ))}
+              </select>
+              <textarea
+                placeholder="Share your review..."
+                value={newReview.comment}
+                onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
+                required
+              />
+              <button type="submit" className="btn">Submit Review</button>
+            </form>
+          </div>
+        </div>
+      )}
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginTop: 32, alignItems: 'center' }}>
         <button className="btn btn-secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Prev</button>
