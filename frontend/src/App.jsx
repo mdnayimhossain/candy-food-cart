@@ -48,7 +48,12 @@ function Navbar({ user, onLogout, cartCount }) {
             <button className="btn btn-secondary" onClick={onLogout}>Logout</button>
           </>
         ) : (
-          <Link to="/signin" className="btn">Sign In / Sign Up</Link>
+          <>
+            <Link to="/signin" title="Sign in to use Cart" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              🛒 Cart
+            </Link>
+            <Link to="/signin" className="btn">Sign In / Sign Up</Link>
+          </>
         )}
       </nav>
     </header>
