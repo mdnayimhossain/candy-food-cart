@@ -6,7 +6,7 @@ function Navbar({ user, onLogout, cartCount }) {
   return (
     <header className="navbar">
       <Link to="/" className="logo">
-        <img src="/CandyFoodCart_Logo.png" alt="Candy Food Cart Logo" />
+        <img src="/logo.svg" alt="Candy Food Cart Logo" />
         <span>Candy Food Cart</span>
       </Link>
       <nav className="nav-links">
@@ -67,7 +67,17 @@ function MenuPage({ user, cart, setCart }) {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch('/api/menu').then((r) => r.json()).then(setMenu).catch(() => {});
+    fetch('/api/menu')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(setMenu)
+      .catch(() => {
+        setMenu([
+          { id: 1, name: 'Signature Candy Bowl', category: 'Bowls', price: 14.99, description: 'Custom artisan bowl with fresh seasonal ingredients and house glaze.' },
+          { id: 2, name: 'Caramelized Grill Platter', category: 'Platters', price: 18.50, description: 'Flame-grilled protein with sweet-savory glaze and roasted sides.' },
+          { id: 3, name: 'Velvet Spice Wrap', category: 'Wraps', price: 11.99, description: 'Warm artisan flatbread filled with spiced fillings and signature sauce.' },
+          { id: 4, name: 'Sweet & Savory Fusion Box', category: 'Boxes', price: 16.25, description: 'Chef-curated tasting box crafted to order.' }
+        ]);
+      });
   }, []);
 
   const addToCart = (item) => {
