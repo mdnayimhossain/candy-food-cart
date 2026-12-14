@@ -540,12 +540,26 @@ function DashboardPage({ user }) {
   );
 }
 
-function InfoPage({ title, text }) {
+function AboutPage() {
   return (
     <div className="page-container">
+      <div className="glass-card" style={{ marginBottom: 24 }}>
+        <h1 style={{ marginBottom: 16 }}>About Candy Food Cart</h1>
+        <p style={{ fontSize: 18, lineHeight: 1.7, color: '#f3e8ff' }}>
+          Candy Food Cart brings together artisan flavors, 1,000+ curated dishes &amp; sweets, and a seamless full-stack ordering experience for customers, chefs, and owners.
+        </p>
+      </div>
       <div className="glass-card">
-        <h1 style={{ marginBottom: 16 }}>{title}</h1>
-        <p style={{ fontSize: 18, lineHeight: 1.7, color: '#f3e8ff' }}>{text}</p>
+        <h2 style={{ marginBottom: 12, color: '#ff85c0' }}>Owner &amp; Founder</h2>
+        <p style={{ fontSize: 18, marginBottom: 6 }}><strong>Name:</strong> Md Nayim Hossain</p>
+        <p style={{ fontSize: 17, marginBottom: 6 }}><strong>Role:</strong> Founder &amp; Owner, Candy Food Cart</p>
+        <p style={{ fontSize: 17, marginBottom: 6 }}><strong>Email:</strong> owner@candyfoodcart.com</p>
+        <p style={{ fontSize: 17 }}>
+          <strong>GitHub:</strong>{' '}
+          <a href="https://github.com/mdnayimhossain" target="_blank" rel="noreferrer" style={{ color: '#ff85c0' }}>
+            github.com/mdnayimhossain
+          </a>
+        </p>
       </div>
     </div>
   );
@@ -610,8 +624,17 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage user={user} />} />
         <Route path="/menu" element={<MenuPage user={user} cart={cart} setCart={setCart} />} />
-        <Route path="/how-it-works" element={<InfoPage title="How It Works" text="1. Browse our 1,000+ item Candy Food Cart menu. 2. Sign In or Create an Account to add items to your cart. 3. Place your order and track it live from our chefs to your door." />} />
-        <Route path="/about" element={<InfoPage title="About Candy Food Cart" text="Candy Food Cart brings together artisan flavors, fresh ingredients, and a seamless full-stack ordering experience for customers, chefs, and owners." />} />
+        <Route path="/how-it-works" element={
+          <div className="page-container">
+            <div className="glass-card">
+              <h1 style={{ marginBottom: 16 }}>How It Works</h1>
+              <p style={{ fontSize: 18, lineHeight: 1.7, color: '#f3e8ff' }}>
+                1. Browse our 1,000-item Candy Food Cart menu. 2. Sign In or Create an Account to add items to your cart. 3. Place your order and track it live from our chefs to your door.
+              </p>
+            </div>
+          </div>
+        } />
+        <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/signin" element={<SignInPage setUser={setUser} />} />
         <Route path="/signup" element={<SignUpPage setUser={setUser} />} />
