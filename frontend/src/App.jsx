@@ -553,7 +553,8 @@ function AboutPage() {
         <h2 style={{ marginBottom: 12, color: '#ff85c0' }}>Owner &amp; Founder</h2>
         <p style={{ fontSize: 18, marginBottom: 6 }}><strong>Name:</strong> MD. Nayim Hossain</p>
         <p style={{ fontSize: 17, marginBottom: 6 }}><strong>Role:</strong> Founder &amp; Owner, Candy Food Cart</p>
-        <p style={{ fontSize: 17 }}><strong>Email:</strong> md.nayimhossain.me.bd@gmail.com</p>
+        <p style={{ fontSize: 17, marginBottom: 6 }}><strong>Phone No:</strong> 01642-470613</p>
+        <p style={{ fontSize: 17 }}><strong>E-mail:</strong> md.nayimhoosain.me.bd@gmail.com</p>
       </div>
       <div className="glass-card">
         <h2 style={{ marginBottom: 16, color: '#ff85c0' }}>Meet Our Chefs</h2>
