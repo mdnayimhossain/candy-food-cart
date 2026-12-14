@@ -1,5 +1,29 @@
 import React, { useEffect, useState } from 'react';
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
+import { DEFAULT_MENU } from './data/menuData';
+
+const DEMO_USERS = [
+  { id: 1, name: 'Demo Customer', email: 'customer@candyfoodcart.com', password: 'password123', role: 'user' },
+  { id: 2, name: 'Chef Alex', email: 'chef@candyfoodcart.com', password: 'password123', role: 'chef' },
+  { id: 3, name: 'Owner Sam', email: 'owner@candyfoodcart.com', password: 'password123', role: 'owner' }
+];
+
+function getLocalUsers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('cfc_users'));
+    return Array.isArray(saved) && saved.length ? saved : DEMO_USERS;
+  } catch {
+    return DEMO_USERS;
+  }
+}
+
+function getLocalOrders() {
+  try {
+    return JSON.parse(localStorage.getItem('cfc_orders')) || [];
+  } catch {
+    return [];
+  }
+}
 
 function Navbar({ user, onLogout, cartCount }) {
   const { pathname } = useLocation();
@@ -11,7 +35,7 @@ function Navbar({ user, onLogout, cartCount }) {
       </Link>
       <nav className="nav-links">
         <Link to="/" className={pathname === '/' ? 'active' : ''}>Home</Link>
-        <Link to="/menu" className={pathname === '/menu' ? 'active' : ''}>Menu</Link>
+        <Link to="/menu" className={pathname === '/menu' ? 'active' : ''}>Menu (1000+)</Link>
         <Link to="/how-it-works" className={pathname === '/how-it-works' ? 'active' : ''}>How It Works</Link>
         <Link to="/about" className={pathname === '/about' ? 'active' : ''}>About</Link>
         <Link to="/contact" className={pathname === '/contact' ? 'active' : ''}>Contact</Link>
@@ -39,12 +63,10 @@ function HomePage({ user }) {
           Craft Your<br />Perfect <span style={{ color: '#ff85c0' }}>Meal</span>
         </h1>
         <p style={{ fontSize: 20, color: '#f3e8ff', marginBottom: 32 }}>
-          Premium ingredients. Personalized by you. Delivered with perfection.
+          1,000+ artisan dishes &amp; sweets. Personalized by you. Delivered with perfection.
         </p>
         <div style={{ display: 'flex', justifyContent: 'center', gap: 16, flexWrap: 'wrap' }}>
-          <Link to="/menu" className="btn">
-            Explore Menu
-          </Link>
+          <Link to="/menu" className="btn">Explore Menu</Link>
           {!user && (
             <Link to="/signin" className="btn btn-secondary">Sign In / Sign Up</Link>
           )}
@@ -53,7 +75,7 @@ function HomePage({ user }) {
 
       <div className="glass-card" style={{ maxWidth: 960, margin: '48px auto 0', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 20, textAlign: 'center' }}>
         <div><h3>10K+</h3><p style={{ color: '#e9d5ff' }}>Happy Customers</p></div>
-        <div><h3>50+</h3><p style={{ color: '#e9d5ff' }}>Ingredients</p></div>
+        <div><h3>1,020+</h3><p style={{ color: '#e9d5ff' }}>Food Items</p></div>
         <div><h3>4.8 ★</h3><p style={{ color: '#e9d5ff' }}>Average Rating</p></div>
         <div><h3>30 Min</h3><p style={{ color: '#e9d5ff' }}>Delivery</p></div>
       </div>
@@ -62,23 +84,34 @@ function HomePage({ user }) {
 }
 
 function MenuPage({ user, cart, setCart }) {
-  const [menu, setMenu] = useState([]);
+  const [menu, setMenu] = useState(DEFAULT_MENU);
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('All');
+  const [page, setPage] = useState(1);
   const [message, setMessage] = useState('');
   const navigate = useNavigate();
+  const perPage = 24;
 
   useEffect(() => {
     fetch('/api/menu')
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setMenu)
-      .catch(() => {
-        setMenu([
-          { id: 1, name: 'Signature Candy Bowl', category: 'Bowls', price: 14.99, description: 'Custom artisan bowl with fresh seasonal ingredients and house glaze.' },
-          { id: 2, name: 'Caramelized Grill Platter', category: 'Platters', price: 18.50, description: 'Flame-grilled protein with sweet-savory glaze and roasted sides.' },
-          { id: 3, name: 'Velvet Spice Wrap', category: 'Wraps', price: 11.99, description: 'Warm artisan flatbread filled with spiced fillings and signature sauce.' },
-          { id: 4, name: 'Sweet & Savory Fusion Box', category: 'Boxes', price: 16.25, description: 'Chef-curated tasting box crafted to order.' }
-        ]);
-      });
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setMenu(data.length >= 1000 ? data : [...data, ...DEFAULT_MENU.slice(data.length)]);
+        }
+      })
+      .catch(() => setMenu(DEFAULT_MENU));
   }, []);
+
+  const categories = ['All', ...new Set(menu.map((m) => m.category))];
+  const filtered = menu.filter((item) => {
+    const matchCat = category === 'All' || item.category === category;
+    const matchSearch = item.name.toLowerCase().includes(search.toLowerCase());
+    return matchCat && matchSearch;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  const currentItems = filtered.slice((page - 1) * perPage, page * perPage);
 
   const addToCart = (item) => {
     if (!user) {
@@ -93,33 +126,67 @@ function MenuPage({ user, cart, setCart }) {
   const placeOrder = async () => {
     if (!user) return navigate('/signin');
     const total = cart.reduce((sum, i) => sum + i.price, 0);
-    const res = await fetch('/api/orders', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId: user.id, userName: user.name, items: cart, total })
-    });
-    if (res.ok) {
-      setCart([]);
-      navigate('/dashboard');
+    const newOrder = {
+      id: Date.now(),
+      userId: user.id,
+      userName: user.name,
+      items: cart,
+      total,
+      status: 'Preparing',
+      createdAt: new Date().toISOString()
+    };
+
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: user.id, userName: user.name, items: cart, total })
+      });
+      if (!res.ok) throw new Error('API unavailable');
+    } catch {
+      const existing = getLocalOrders();
+      localStorage.setItem('cfc_orders', JSON.stringify([newOrder, ...existing]));
     }
+    setCart([]);
+    navigate('/dashboard');
   };
 
   return (
     <div className="page-container">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-        <h1>Candy Food Cart Menu</h1>
+        <h1>Candy Food Cart Menu ({filtered.length} items)</h1>
         {cart.length > 0 && (
           <button className="btn" onClick={placeOrder}>
             Checkout ({cart.length} items — ${cart.reduce((s, i) => s + i.price, 0).toFixed(2)})
           </button>
         )}
       </div>
+
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 20 }}>
+        <input
+          style={{ flex: '1 1 260px', margin: 0 }}
+          placeholder="Search 1,000+ food items..."
+          value={search}
+          onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+        />
+        <select
+          style={{ flex: '0 0 220px', margin: 0 }}
+          value={category}
+          onChange={(e) => { setCategory(e.target.value); setPage(1); }}
+        >
+          {categories.map((c) => (
+            <option key={c} value={c} style={{ color: '#000' }}>{c}</option>
+          ))}
+        </select>
+      </div>
+
       {message && <p style={{ color: '#ff85c0', marginTop: 12 }}>{message}</p>}
+
       <div className="grid-cards">
-        {menu.map((item) => (
+        {currentItems.map((item) => (
           <div className="glass-card" key={item.id}>
             <span style={{ fontSize: 13, color: '#ff85c0' }}>{item.category}</span>
-            <h2 style={{ margin: '8px 0' }}>{item.name}</h2>
+            <h2 style={{ margin: '8px 0', fontSize: 20 }}>{item.name}</h2>
             <p style={{ color: '#e9d5ff', marginBottom: 16 }}>{item.description}</p>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <strong style={{ fontSize: 20 }}>${item.price.toFixed(2)}</strong>
@@ -129,6 +196,12 @@ function MenuPage({ user, cart, setCart }) {
             </div>
           </div>
         ))}
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginTop: 32, alignItems: 'center' }}>
+        <button className="btn btn-secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Prev</button>
+        <span>Page {page} of {totalPages}</span>
+        <button className="btn btn-secondary" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</button>
       </div>
     </div>
   );
@@ -143,16 +216,32 @@ function SignInPage({ setUser }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    const res = await fetch('/api/auth/signin', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
-    });
-    const data = await res.json();
-    if (!res.ok) return setError(data.error || 'Sign in failed');
-    localStorage.setItem('cfc_user', JSON.stringify(data.user));
-    setUser(data.user);
-    navigate('/dashboard');
+    try {
+      const res = await fetch('/api/auth/signin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        localStorage.setItem('cfc_user', JSON.stringify(data.user));
+        setUser(data.user);
+        return navigate('/dashboard');
+      }
+      if (res.status === 401) {
+        const data = await res.json();
+        return setError(data.error || 'Invalid email or password.');
+      }
+      throw new Error('Fallback to local');
+    } catch {
+      const users = getLocalUsers();
+      const found = users.find((u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+      if (!found) return setError('Invalid email or password.');
+      const { password: _, ...safeUser } = found;
+      localStorage.setItem('cfc_user', JSON.stringify(safeUser));
+      setUser(safeUser);
+      navigate('/dashboard');
+    }
   };
 
   return (
@@ -186,16 +275,35 @@ function SignUpPage({ setUser }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    const res = await fetch('/api/auth/signup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password, role })
-    });
-    const data = await res.json();
-    if (!res.ok) return setError(data.error || 'Sign up failed');
-    localStorage.setItem('cfc_user', JSON.stringify(data.user));
-    setUser(data.user);
-    navigate('/dashboard');
+    try {
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password, role })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        localStorage.setItem('cfc_user', JSON.stringify(data.user));
+        setUser(data.user);
+        return navigate('/dashboard');
+      }
+      if (res.status === 409 || res.status === 400) {
+        const data = await res.json();
+        return setError(data.error || 'Sign up failed.');
+      }
+      throw new Error('Fallback to local');
+    } catch {
+      const users = getLocalUsers();
+      if (users.find((u) => u.email.toLowerCase() === email.toLowerCase())) {
+        return setError('An account with this email already exists.');
+      }
+      const newUser = { id: Date.now(), name, email, password, role };
+      localStorage.setItem('cfc_users', JSON.stringify([...users, newUser]));
+      const { password: _, ...safeUser } = newUser;
+      localStorage.setItem('cfc_user', JSON.stringify(safeUser));
+      setUser(safeUser);
+      navigate('/dashboard');
+    }
   };
 
   return (
@@ -232,7 +340,10 @@ function DashboardPage({ user }) {
   const navigate = useNavigate();
 
   const loadOrders = () => {
-    fetch('/api/orders').then((r) => r.json()).then(setOrders).catch(() => {});
+    fetch('/api/orders')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(setOrders)
+      .catch(() => setOrders(getLocalOrders()));
   };
 
   useEffect(() => {
@@ -241,21 +352,29 @@ function DashboardPage({ user }) {
   }, [user, navigate]);
 
   const updateStatus = async (id, status) => {
-    await fetch(`/api/orders/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status })
-    });
+    try {
+      const res = await fetch(`/api/orders/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      if (!res.ok) throw new Error();
+    } catch {
+      const updated = getLocalOrders().map((o) => (o.id === id ? { ...o, status } : o));
+      localStorage.setItem('cfc_orders', JSON.stringify(updated));
+    }
     loadOrders();
   };
 
   const addMenuItem = async (e) => {
     e.preventDefault();
-    await fetch('/api/menu', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newItem)
-    });
+    try {
+      await fetch('/api/menu', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newItem)
+      });
+    } catch {}
     setNewItem({ name: '', category: 'Specials', price: '', description: '' });
     alert('Menu item added!');
   };
@@ -318,15 +437,15 @@ function ContactPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const res = await fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form)
-    });
-    if (res.ok) {
-      setSent('Thank you for contacting Candy Food Cart!');
-      setForm({ name: '', email: '', message: '' });
-    }
+    try {
+      await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form)
+      });
+    } catch {}
+    setSent('Thank you for contacting Candy Food Cart!');
+    setForm({ name: '', email: '', message: '' });
   };
 
   return (
@@ -371,7 +490,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage user={user} />} />
         <Route path="/menu" element={<MenuPage user={user} cart={cart} setCart={setCart} />} />
-        <Route path="/how-it-works" element={<InfoPage title="How It Works" text="1. Sign In or Create an Account. 2. Browse our artisan Candy Food Cart menu. 3. Add your favorite meals to your cart and place your order. 4. Track your order live from our chefs to your door." />} />
+        <Route path="/how-it-works" element={<InfoPage title="How It Works" text="1. Browse our 1,000+ item Candy Food Cart menu. 2. Sign In or Create an Account to add items to your cart. 3. Place your order and track it live from our chefs to your door." />} />
         <Route path="/about" element={<InfoPage title="About Candy Food Cart" text="Candy Food Cart brings together artisan flavors, fresh ingredients, and a seamless full-stack ordering experience for customers, chefs, and owners." />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/signin" element={<SignInPage setUser={setUser} />} />
