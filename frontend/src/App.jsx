@@ -551,15 +551,9 @@ function AboutPage() {
       </div>
       <div className="glass-card">
         <h2 style={{ marginBottom: 12, color: '#ff85c0' }}>Owner &amp; Founder</h2>
-        <p style={{ fontSize: 18, marginBottom: 6 }}><strong>Name:</strong> Md Nayim Hossain</p>
+        <p style={{ fontSize: 18, marginBottom: 6 }}><strong>Name:</strong> MD. Nayim Hossain</p>
         <p style={{ fontSize: 17, marginBottom: 6 }}><strong>Role:</strong> Founder &amp; Owner, Candy Food Cart</p>
-        <p style={{ fontSize: 17, marginBottom: 6 }}><strong>Email:</strong> owner@candyfoodcart.com</p>
-        <p style={{ fontSize: 17 }}>
-          <strong>GitHub:</strong>{' '}
-          <a href="https://github.com/mdnayimhossain" target="_blank" rel="noreferrer" style={{ color: '#ff85c0' }}>
-            github.com/mdnayimhossain
-          </a>
-        </p>
+        <p style={{ fontSize: 17 }}><strong>Email:</strong> md.nayimhossain.me.bd@gmail.com</p>
       </div>
     </div>
   );
