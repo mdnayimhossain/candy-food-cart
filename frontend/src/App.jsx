@@ -226,7 +226,7 @@ function MenuPage({ user, cart, setCart }) {
                   addToCart(item);
                 }}
               >
-                {user ? 'Add to Cart' : 'Sign In to Order'}
+                Add to Cart
               </button>
             </div>
           </div>
@@ -261,7 +261,7 @@ function MenuPage({ user, cart, setCart }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
               <strong style={{ fontSize: 24 }}>${selectedItem.price.toFixed(2)}</strong>
               <button className="btn" onClick={() => addToCart(selectedItem)}>
-                {user ? 'Add to Cart' : 'Sign In to Order'}
+                Add to Cart
               </button>
             </div>
 
